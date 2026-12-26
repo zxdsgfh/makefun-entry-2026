@@ -1,0 +1,51 @@
+This design focuses on **high-contrast color palettes** and **dynamic lighting** to ensure the game looks like a "moody indie hit" in screenshots, while keeping the geometry simple enough to code in vanilla JS.
+
+### 1. Title & Theme
+**Title:** *Silt-Walker: The Amber Tide*  
+**Theme:** A "Bio-Punk" desert world made of copper-colored sands and teal bioluminescence. You play as a Wayfinder seeking to reignite the world’s ancient "Lume-Pylons" before a permanent eclipse sets in.
+
+---
+
+### 2. The 6 Landmarks (Distinct Silhouettes)
+1.  **The Copper Needle (Starting Point):** A towering, thin orange spire with a rotating ring at the top. 
+2.  **The Leviathan’s Ribs:** Five massive, white, curved arches protruding from the sand like a fossilized ribcage.
+3.  **The Neon Sinkhole:** A deep circular crater glowing with a pulsing cyan liquid (uses `globalCompositeOperation = 'lighter'`).
+4.  **The Monolith Path:** A series of pitch-black cubes floating at different heights, creating a jagged staircase silhouette.
+5.  **The Great Wind-Fan:** A massive, three-bladed dark grey turbine, half-buried and tilting at a 45-degree angle.
+6.  **The Prism Dome (End Point):** A translucent, shimmering violet geodesic dome that refracts light.
+
+---
+
+### 3. The Quest Chain: "The Final Ignition"
+1.  **Awaken:** Talk to the Automaton at the *Copper Needle*. Receive the "Spark Core."
+2.  **Scavenge:** Travel to the *Leviathan’s Ribs* to find the "Conductive Veil" (hidden in the shadow of the 3rd rib).
+3.  **Refuel:** Reach the *Neon Sinkhole*. Use the Veil to dip into the cyan glow, charging your Spark Core.
+4.  **Repair:** Scale the *Monolith Path* to reach a high-altitude relay. Deposit the core to activate the "Bridge of Light."
+5.  **Ignite:** Cross the bridge to the *Prism Dome* and activate the central beam to end the eclipse.
+
+---
+
+### 4. The Vehicle: The "Sand-Skiff"
+A low-profile, triangular hover-sled. 
+*   **Visuals:** It leaves a persistent "V" shaped wake in the sand and emits a constant stream of blue particles from its rear. 
+*   **Mechanic:** It moves 3x faster than walking but has "drift" physics, making turns feel heavy and cinematic.
+
+---
+
+### 5. Visual Tricks for "Screenshot Polish"
+To make the 2D canvas look expensive, implement these four techniques:
+
+*   **Radial Gradient Lighting:** Don't just draw the map. Draw a black overlay across the whole screen, then use `destination-out` with radial gradients centered on the player and landmarks to "carve" light out of the darkness.
+*   **The "Rust-Fog" Particle System:** Maintain an array of 100 particles that drift horizontally. Draw them as tiny, semi-transparent orange squares. It creates a sense of wind and depth (Parallax: move them faster if they are "closer").
+*   **Dynamic Day/Night Cycle:** Use a `globalAlpha` overlay that transitions from `rgba(255, 150, 0, 0.2)` (Golden Hour) to `rgba(0, 20, 50, 0.7)` (Deep Night) every 5 minutes.
+*   **The "Glow" Filter:** For landmarks, draw the shape once normally, then set `ctx.shadowBlur = 20; ctx.shadowColor = 'cyan';` and draw it again. This creates a bloom effect that looks great in stills.
+
+---
+
+### 6. Implementation Strategy (The 1500-Line Map)
+*   **Map System:** Use a large 2D array or a simple "Object Map" where landmarks are just coordinate points. 
+*   **Camera:** A simple `ctx.translate(canvas.width/2 - player.x, canvas.height/2 - player.y)` to keep the player centered.
+*   **Collision:** "Color-based collision." Use a hidden, off-screen buffer canvas where you draw walls in pure red. Check the pixel color at the player's next `(x, y)` to see if they hit a wall.
+*   **Interaction:** A single `E` key that checks `distance(player, landmark) < 50`.
+
+**Screenshot Tip:** For the game jam submission, stand the player next to the *Neon Sinkhole* at "Night." The cyan glow against the dark blue world with the "Rust-Fog" drifting across will look like a handcrafted illustration.
